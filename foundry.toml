@@ -28,6 +28,7 @@ mainnet = "${RPC_MAINNET}"
 avalanche = "${RPC_AVALANCHE}"
 base = "${RPC_BASE}"
 arc = "${RPC_ARC}"
+tempo = "${RPC_TEMPO}"
 
 [etherscan]
 mainnet = { key = "${ETHERSCAN_API_KEY}", chainId = 1 }
