@@ -12,6 +12,9 @@ import {GovernanceV3Avalanche} from 'aave-address-book/GovernanceV3Avalanche.sol
 import {GovernanceV3Base} from 'aave-address-book/GovernanceV3Base.sol';
 import {MiscArc} from 'aave-address-book/MiscArc.sol';
 
+import {IHubConfigurator} from 'aave-v4/hub/interfaces/IHubConfigurator.sol';
+import {ISpokeConfigurator} from 'aave-v4/spoke/interfaces/ISpokeConfigurator.sol';
+
 import {RiskSteward} from 'src/RiskSteward.sol';
 import {IRiskSteward} from 'src/interfaces/IRiskSteward.sol';
 import {RiskStewardConfigs} from 'scripts/deploy/RiskStewardConfigs.sol';
@@ -107,6 +110,47 @@ contract DeployArc is ArcScript {
       OWNER,
       RiskStewardConfigs.defaultConfig(AaveV4Arc.HUB_CONFIGURATOR, AaveV4Arc.SPOKE_CONFIGURATOR)
     );
+    vm.stopBroadcast();
+  }
+}
+
+// The pinned solidity-utils predates TempoScript.
+abstract contract TempoScript is WithChainIdValidation {
+  constructor() WithChainIdValidation(4217) {}
+}
+
+// Forge on Tempo estimates gas against live state, so the steward is created and configured in separate runs.
+// make deploy-account contract=scripts/deploy/DeployRiskSteward.s.sol:DeployTempo chain=tempo account=${account}
+contract DeployTempo is TempoScript {
+  address internal constant RISK_COUNCIL = 0x2D076d4715b34DB795F9E0F3440DBB8a40177a6B;
+
+  function run() external {
+    (, address deployer, ) = vm.readCallers();
+
+    vm.startBroadcast();
+    new RiskSteward({riskCouncil_: RISK_COUNCIL, initialOwner_: deployer});
+    vm.stopBroadcast();
+  }
+}
+
+// make deploy-account contract=scripts/deploy/DeployRiskSteward.s.sol:ConfigureTempo chain=tempo account=${account}
+contract ConfigureTempo is TempoScript {
+  RiskSteward internal constant RISK_STEWARD = RiskSteward(
+    0x2Ce400703dAcc37b7edFA99D228b8E70a4d3831B
+  );
+  // Tempo governance cannot execute yet, so the V4 Security Council executor owns the steward.
+  address internal constant OWNER = 0x74516924b6385F7F2290c5d8edd809aFeAe88429;
+  IHubConfigurator internal constant HUB_CONFIGURATOR = IHubConfigurator(
+    0xBc4aF653F60Ca0be24AcB34A8738dFeA65c4d55E
+  );
+  ISpokeConfigurator internal constant SPOKE_CONFIGURATOR = ISpokeConfigurator(
+    0x5c3ffB984c2eea678E0457f9F1403B8052caBb69
+  );
+
+  function run() external {
+    vm.startBroadcast();
+    RISK_STEWARD.setConfig(RiskStewardConfigs.defaultConfig(HUB_CONFIGURATOR, SPOKE_CONFIGURATOR));
+    RISK_STEWARD.transferOwnership(OWNER);
     vm.stopBroadcast();
   }
 }
