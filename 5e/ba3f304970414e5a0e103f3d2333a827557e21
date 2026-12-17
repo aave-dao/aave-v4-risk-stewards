@@ -1,0 +1,30 @@
+scripts/networks/TempoAddresses.sol
+  s_01e2846b334792::t_11eb1b6eb3b6cb 1-8,11-15,17-34
+  s_01e2846b334792::t_e7fa867f97add1 9-10,16
+foundry.toml
+  s_01e2846b334792::t_37cf31de8ada5f 31
+tests/deploy/DeployRiskStewardTempo.t.sol
+  s_01e2846b334792::t_4bb7249836f252 1-38,42-398
+  s_01e2846b334792::t_d9a830f36e0de9 39-41
+scripts/deploy/DeployRiskStewardTempo.s.sol
+  s_01e2846b334792::t_ba9df48782357e 1-27,29-42,44-76,78-103
+  s_01e2846b334792::t_f9d39485144323 28,43,77
+Makefile
+  s_01e2846b334792::t_a1f05f11d38a4c 43-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5eba3f304970414e5a0e103f3d2333a827557e21",
+  "prompts": {},
+  "sessions": {
+    "s_01e2846b334792": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "edb07ebc-7716-4352-8aff-e47cf1f1d53d",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "DhairyaSethi <55102840+DhairyaSethi@users.noreply.github.com>"
+    }
+  }
+}
